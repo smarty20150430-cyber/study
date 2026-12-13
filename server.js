@@ -27,8 +27,11 @@ const apiRoutes = new Map([
   ['POST /api/teacher/escape-room/upload', require('./api/teacher/escape-room/upload')],
   ['POST /api/teacher/escape-room/generate', require('./api/teacher/escape-room/generate')],
   ['POST /api/teacher/escape-room/publish', require('./api/teacher/escape-room/publish')],
+  ['POST /api/teacher/lesson-sheet/publish', require('./api/teacher/lesson-sheet/publish')],
   ['GET /api/escape-room', require('./api/escape-room')],
-  ['POST /api/escape-room/check', require('./api/escape-room/check')]
+  ['POST /api/escape-room/check', require('./api/escape-room/check')],
+  ['GET /api/lesson-sheet', require('./api/lesson-sheet')],
+  ['POST /api/lesson-sheet/check', require('./api/lesson-sheet/check')]
 ]);
 
 function serveStatic(req, res, pathname) {

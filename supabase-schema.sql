@@ -30,6 +30,23 @@ alter table public.escape_rooms add column if not exists created_by text;
 create index if not exists escape_rooms_published_idx on public.escape_rooms (is_published, published_at desc);
 create index if not exists lesson_files_uploaded_by_idx on public.lesson_files (uploaded_by, created_at desc);
 
+create table if not exists public.lesson_sheets (
+  id text primary key,
+  title text not null,
+  intro text not null default '',
+  notice text not null default '',
+  source_name text not null,
+  source_file_id uuid references public.lesson_files(id),
+  questions jsonb not null,
+  created_by text not null,
+  is_published boolean not null default false,
+  created_at timestamptz not null default now(),
+  published_at timestamptz
+);
+
+create index if not exists lesson_sheets_published_idx on public.lesson_sheets (is_published, published_at desc);
+alter table public.lesson_sheets enable row level security;
+
 create table if not exists public.teacher_login_attempts (
   ip_hash text primary key,
   failures integer not null default 0,
