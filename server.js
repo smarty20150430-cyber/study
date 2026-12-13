@@ -59,5 +59,5 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`MathQuest preview listening on 0.0.0.0:${PORT}`);
-  console.log(`Server integrations configured: Supabase=${Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)}, Upstage=${Boolean(process.env.UPSTAGE_API_KEY)}, teacher password=${Boolean(process.env.TEACHER_PASSWORD)}`);
+  console.log(`Server integrations configured: Supabase=${Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)}, Google AI Studio=${Boolean(process.env.GEMINI_API_KEY)}, teacher password=${Boolean(process.env.TEACHER_PASSWORD)}`);
 });

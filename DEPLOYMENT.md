@@ -17,13 +17,16 @@ Vercel Hobby의 서버리스 함수 제한을 넘지 않도록 API 경로는 `ap
 | --- | --- |
 | `SUPABASE_URL` | Supabase Project URL (`https://<project-ref>.supabase.co`) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret/service_role 키. 브라우저 공개 금지 |
-| `UPSTAGE_API_KEY` | Upstage API 키 |
+| `GEMINI_API_KEY` | Google AI Studio의 Gemini API 키 |
+| `GEMINI_MODEL` | 선택 사항. 기본값 `gemini-3.5-flash-lite` |
 | `TEACHER_PASSWORD` | `2612` (교사 로그인 비밀번호) |
 | `TEACHER_SESSION_SECRET` | 길고 무작위인 세션 서명 비밀 문자열 |
 
 Vercel에 GitHub 저장소를 연결하면 이후 기본 브랜치에 변경을 올릴 때 자동으로 다시 배포됩니다. 이 작업 환경에서는 직접 `git push`하지 않으며, 미리보기 상단 GitHub 버튼을 이용합니다.
 
 교사 비밀번호를 변경하면 Vercel Project Settings → Environment Variables의 `TEACHER_PASSWORD`도 같은 값으로 업데이트하고 새 배포를 해야 합니다. 미리보기 환경의 비밀번호 설정과 Vercel 환경 변수는 별도로 관리됩니다.
+
+기존 Upstage 연결에서 Google AI Studio로 전환한 경우 Vercel에 `GEMINI_API_KEY`를 `Production` 환경으로 추가하고 재배포합니다. `UPSTAGE_API_KEY`는 더 이상 코드에서 사용하지 않으며, 원하면 환경 변수 목록에서 삭제해도 됩니다. Gemini 키는 Google AI Studio에서 발급하고 브라우저나 GitHub에 저장하지 않습니다.
 
 ## 3. Supabase 데이터베이스와 비공개 Storage 준비
 
@@ -33,7 +36,7 @@ Vercel에 GitHub 저장소를 연결하면 이후 기본 브랜치에 변경을 
 
 새 기능이 추가되어 SQL 파일이 바뀐 경우에는 최신 파일 전체를 다시 실행해 추가 테이블을 만들어 주세요. 이 SQL은 `if not exists`를 사용하므로 이미 있는 데이터를 지우지 않고 빠진 테이블만 준비합니다.
 
-파일은 브라우저에서 Vercel API로 전송되고, API가 교사 세션을 확인한 다음 Supabase의 비공개 Storage에 저장합니다. 교사는 파일을 올린 뒤 `방탈출 게임` 또는 `학습지`를 선택합니다. 서버가 Storage에서 원문을 읽고 Upstage Solar에 보내 자료 내용을 근거로 문항을 만든 뒤 Supabase에 초안을 저장합니다. 교사가 확인·공개하면 학생 화면의 방탈출 또는 `파일 학습지`에서 풀 수 있습니다. 학생 API 응답에는 정답이 포함되지 않고 정답 판정은 서버에서 처리합니다.
+파일은 브라우저에서 Vercel API로 전송되고, API가 교사 세션을 확인한 다음 Supabase의 비공개 Storage에 저장합니다. 교사는 파일을 올린 뒤 `방탈출 게임` 또는 `학습지`를 선택합니다. 서버가 Storage에서 원문을 읽고 Google AI Studio의 Gemini에 보내 자료 내용을 근거로 문항을 만든 뒤 Supabase에 초안을 저장합니다. 원본문제 추출과 학생 힌트도 Gemini를 사용합니다. 교사가 확인·공개하면 학생 화면에서 풀 수 있고, 정답은 서버에서만 판정합니다.
 
 ## 파일 제한과 보안
 
