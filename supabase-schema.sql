@@ -22,6 +22,7 @@ create table if not exists public.escape_rooms (
   story text not null,
   source_name text not null,
   source_file_id uuid references public.lesson_files(id),
+  source_mime_type text not null default '',
   rooms jsonb not null,
   created_by text,
   is_published boolean not null default false,
@@ -31,6 +32,7 @@ create table if not exists public.escape_rooms (
 
 alter table public.escape_rooms add column if not exists source_file_id uuid references public.lesson_files(id);
 alter table public.escape_rooms add column if not exists created_by text;
+alter table public.escape_rooms add column if not exists source_mime_type text not null default '';
 create index if not exists escape_rooms_published_idx on public.escape_rooms (is_published, published_at desc);
 create index if not exists lesson_files_uploaded_by_idx on public.lesson_files (uploaded_by, created_at desc);
 
@@ -41,6 +43,7 @@ create table if not exists public.lesson_sheets (
   notice text not null default '',
   source_name text not null,
   source_file_id uuid references public.lesson_files(id),
+  source_mime_type text not null default '',
   questions jsonb not null,
   created_by text not null,
   is_published boolean not null default false,
@@ -49,6 +52,7 @@ create table if not exists public.lesson_sheets (
 );
 
 create index if not exists lesson_sheets_published_idx on public.lesson_sheets (is_published, published_at desc);
+alter table public.lesson_sheets add column if not exists source_mime_type text not null default '';
 alter table public.lesson_sheets enable row level security;
 
 create table if not exists public.original_problems (
@@ -62,6 +66,9 @@ create table if not exists public.original_problems (
   solution_steps jsonb not null default '[]'::jsonb,
   difficulty text not null default '중',
   variable_rule text not null default '',
+  has_figure boolean not null default false,
+  visual_description text not null default '',
+  source_page integer,
   answer_source text not null default 'source',
   needs_review boolean not null default false,
   twin_count integer not null default 0,
@@ -69,6 +76,10 @@ create table if not exists public.original_problems (
   created_by text not null,
   created_at timestamptz not null default now()
 );
+
+alter table public.original_problems add column if not exists has_figure boolean not null default false;
+alter table public.original_problems add column if not exists visual_description text not null default '';
+alter table public.original_problems add column if not exists source_page integer;
 
 create index if not exists original_problems_created_by_idx on public.original_problems (created_by, created_at desc);
 alter table public.original_problems enable row level security;
@@ -122,7 +133,10 @@ values (
     'text/csv',
     'application/json',
     'application/pdf',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'image/png',
+    'image/jpeg',
+    'image/webp'
   ]
 )
 on conflict (id) do update set
