@@ -5,5 +5,9 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env server.js",
     "start": "node --env-file-if-exists=.env server.js"
+  },
+  "dependencies": {
+    "mammoth": "^1.13.1",
+    "pdf-parse": "^1.1.1"
   }
 }
