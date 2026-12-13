@@ -55,6 +55,25 @@ create index if not exists lesson_sheets_published_idx on public.lesson_sheets (
 alter table public.lesson_sheets add column if not exists source_mime_type text not null default '';
 alter table public.lesson_sheets enable row level security;
 
+create table if not exists public.concept_notes (
+  id text primary key,
+  title text not null,
+  intro text not null default '',
+  notice text not null default '',
+  source_name text not null,
+  source_file_id uuid references public.lesson_files(id),
+  source_mime_type text not null default '',
+  concepts jsonb not null,
+  created_by text not null,
+  is_published boolean not null default false,
+  created_at timestamptz not null default now(),
+  published_at timestamptz
+);
+
+create index if not exists concept_notes_published_idx on public.concept_notes (is_published, published_at desc);
+alter table public.concept_notes add column if not exists source_mime_type text not null default '';
+alter table public.concept_notes enable row level security;
+
 create table if not exists public.original_problems (
   id text primary key,
   source_file_id uuid not null references public.lesson_files(id),
@@ -113,6 +132,7 @@ grant select, insert, update, delete on table
   public.lesson_files,
   public.escape_rooms,
   public.lesson_sheets,
+  public.concept_notes,
   public.original_problems,
   public.teacher_login_attempts,
   public.api_rate_limits

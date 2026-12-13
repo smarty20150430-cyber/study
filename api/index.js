@@ -12,10 +12,12 @@ const routes = new Map([
   ['POST /api/teacher/problems/extract', require('../lib/api/teacher/problems/extract')],
   ['POST /api/teacher/problems/save', require('../lib/api/teacher/problems/save')],
   ['POST /api/teacher/lesson-sheet/publish', require('../lib/api/teacher/lesson-sheet/publish')],
+  ['POST /api/teacher/concept-note/publish', require('../lib/api/teacher/concept-note/publish')],
   ['GET /api/escape-room', require('../lib/api/escape-room')],
   ['POST /api/escape-room/check', require('../lib/api/escape-room/check')],
   ['GET /api/lesson-sheet', require('../lib/api/lesson-sheet')],
-  ['POST /api/lesson-sheet/check', require('../lib/api/lesson-sheet/check')]
+  ['POST /api/lesson-sheet/check', require('../lib/api/lesson-sheet/check')],
+  ['GET /api/concept-note', require('../lib/api/concept-note')]
 ]);
 
 module.exports = (req, res) => {
