@@ -18,7 +18,7 @@ const mimeTypes = {
   '.ico': 'image/x-icon'
 };
 
-const apiHandler = require('./api/[...path]');
+const apiHandler = require('./api');
 
 function serveStatic(req, res, pathname) {
   let decoded;
@@ -51,7 +51,7 @@ function serveStatic(req, res, pathname) {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  if (url.pathname.startsWith('/api/')) return void apiHandler(req, res);
+  if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return void apiHandler(req, res);
   if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res, url.pathname);
   res.writeHead(405, { Allow: 'GET, HEAD' });
   res.end('Method not allowed');

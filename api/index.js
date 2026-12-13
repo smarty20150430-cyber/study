@@ -17,7 +17,9 @@ const routes = new Map([
 ]);
 
 module.exports = (req, res) => {
-  const pathname = new URL(req.url, 'https://vercel.invalid').pathname;
+  const requestUrl = new URL(req.url, 'https://vercel.invalid');
+  const routedPath = requestUrl.searchParams.get('action');
+  const pathname = routedPath ? new URL(routedPath, 'https://vercel.invalid').pathname : requestUrl.pathname;
   const handler = routes.get(`${req.method} ${pathname}`);
   if (!handler) return json(res, 404, { error: '요청한 API를 찾을 수 없습니다.' });
   return handler(req, res);
