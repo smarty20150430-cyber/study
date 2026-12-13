@@ -16,10 +16,12 @@
 | `SUPABASE_URL` | Supabase Project URL (`https://<project-ref>.supabase.co`) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret/service_role 키. 브라우저 공개 금지 |
 | `UPSTAGE_API_KEY` | Upstage API 키 |
-| `TEACHER_PASSWORD` | 교사 로그인 비밀번호 |
+| `TEACHER_PASSWORD` | `2612` (교사 로그인 비밀번호) |
 | `TEACHER_SESSION_SECRET` | 길고 무작위인 세션 서명 비밀 문자열 |
 
 Vercel에 GitHub 저장소를 연결하면 이후 기본 브랜치에 변경을 올릴 때 자동으로 다시 배포됩니다. 이 작업 환경에서는 직접 `git push`하지 않으며, 미리보기 상단 GitHub 버튼을 이용합니다.
+
+교사 비밀번호를 변경하면 Vercel Project Settings → Environment Variables의 `TEACHER_PASSWORD`도 같은 값으로 업데이트하고 새 배포를 해야 합니다. 미리보기 환경의 비밀번호 설정과 Vercel 환경 변수는 별도로 관리됩니다.
 
 ## 3. Supabase 데이터베이스와 비공개 Storage 준비
 
