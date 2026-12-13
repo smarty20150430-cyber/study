@@ -95,6 +95,18 @@ alter table public.escape_rooms enable row level security;
 alter table public.teacher_login_attempts enable row level security;
 alter table public.api_rate_limits enable row level security;
 
+-- Grant table privileges to the server-only role. RLS remains enabled, while
+-- service_role bypasses RLS only from trusted server functions.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table
+  public.lesson_files,
+  public.escape_rooms,
+  public.lesson_sheets,
+  public.original_problems,
+  public.teacher_login_attempts,
+  public.api_rate_limits
+to service_role;
+
 -- All app operations run through authenticated serverless functions using the
 -- private service-role key. No anon/authenticated RLS policies are needed.
 
