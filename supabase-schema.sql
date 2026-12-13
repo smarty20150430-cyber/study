@@ -47,6 +47,28 @@ create table if not exists public.lesson_sheets (
 create index if not exists lesson_sheets_published_idx on public.lesson_sheets (is_published, published_at desc);
 alter table public.lesson_sheets enable row level security;
 
+create table if not exists public.original_problems (
+  id text primary key,
+  source_file_id uuid not null references public.lesson_files(id),
+  source_name text not null,
+  source_number text not null default '',
+  unit text not null,
+  question text not null,
+  answer text not null,
+  solution_steps jsonb not null default '[]'::jsonb,
+  difficulty text not null default '중',
+  variable_rule text not null default '',
+  answer_source text not null default 'source',
+  needs_review boolean not null default false,
+  twin_count integer not null default 0,
+  is_approved boolean not null default false,
+  created_by text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists original_problems_created_by_idx on public.original_problems (created_by, created_at desc);
+alter table public.original_problems enable row level security;
+
 create table if not exists public.teacher_login_attempts (
   ip_hash text primary key,
   failures integer not null default 0,

@@ -9,6 +9,8 @@ const routes = new Map([
   ['POST /api/teacher/escape-room/upload', require('../lib/api/teacher/escape-room/upload')],
   ['POST /api/teacher/escape-room/generate', require('../lib/api/teacher/escape-room/generate')],
   ['POST /api/teacher/escape-room/publish', require('../lib/api/teacher/escape-room/publish')],
+  ['POST /api/teacher/problems/extract', require('../lib/api/teacher/problems/extract')],
+  ['POST /api/teacher/problems/save', require('../lib/api/teacher/problems/save')],
   ['POST /api/teacher/lesson-sheet/publish', require('../lib/api/teacher/lesson-sheet/publish')],
   ['GET /api/escape-room', require('../lib/api/escape-room')],
   ['POST /api/escape-room/check', require('../lib/api/escape-room/check')],
