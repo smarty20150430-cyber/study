@@ -11,6 +11,8 @@
 3. Framework Preset은 `Other`, Build Command와 Output Directory는 비워 두고 배포합니다.
 4. Vercel Project Settings → Environment Variables에 아래 변수를 Production, Preview에 설정한 뒤 재배포합니다.
 
+Vercel Hobby의 서버리스 함수 제한을 넘지 않도록 API 경로는 `api/[...path].js` 한 개의 catch-all 함수에서 처리합니다. 각 API 로직은 배포 함수로 세지 않는 `lib/api/`에 모여 있습니다.
+
 | 변수 이름 | 값 |
 | --- | --- |
 | `SUPABASE_URL` | Supabase Project URL (`https://<project-ref>.supabase.co`) |

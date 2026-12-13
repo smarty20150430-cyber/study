@@ -1,11 +1,8 @@
 {
   "version": 2,
   "functions": {
-    "api/teacher/escape-room/generate.js": {
+    "api/[...path].js": {
       "maxDuration": 60
-    },
-    "api/teacher/escape-room/upload.js": {
-      "maxDuration": 30
     }
   },
   "headers": [

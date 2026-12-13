@@ -1,0 +1,24 @@
+const { json } = require('../lib/api/_lib');
+
+const routes = new Map([
+  ['GET /api/status', require('../lib/api/status')],
+  ['POST /api/hint', require('../lib/api/hint')],
+  ['GET /api/teacher/session', require('../lib/api/teacher/session')],
+  ['POST /api/teacher/login', require('../lib/api/teacher/login')],
+  ['POST /api/teacher/logout', require('../lib/api/teacher/logout')],
+  ['POST /api/teacher/escape-room/upload', require('../lib/api/teacher/escape-room/upload')],
+  ['POST /api/teacher/escape-room/generate', require('../lib/api/teacher/escape-room/generate')],
+  ['POST /api/teacher/escape-room/publish', require('../lib/api/teacher/escape-room/publish')],
+  ['POST /api/teacher/lesson-sheet/publish', require('../lib/api/teacher/lesson-sheet/publish')],
+  ['GET /api/escape-room', require('../lib/api/escape-room')],
+  ['POST /api/escape-room/check', require('../lib/api/escape-room/check')],
+  ['GET /api/lesson-sheet', require('../lib/api/lesson-sheet')],
+  ['POST /api/lesson-sheet/check', require('../lib/api/lesson-sheet/check')]
+]);
+
+module.exports = (req, res) => {
+  const pathname = new URL(req.url, 'https://vercel.invalid').pathname;
+  const handler = routes.get(`${req.method} ${pathname}`);
+  if (!handler) return json(res, 404, { error: '요청한 API를 찾을 수 없습니다.' });
+  return handler(req, res);
+};
