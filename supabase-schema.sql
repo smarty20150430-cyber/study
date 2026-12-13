@@ -1,20 +1,76 @@
--- Run this once in Supabase Dashboard → SQL Editor → New query.
--- The service-role key is only used by server.js; do not add public RLS policies.
+-- Run once in Supabase Dashboard → SQL Editor → New query.
+-- This creates private application data tables and a private lesson-file bucket.
+-- Never add the service-role key to browser variables or upload it to GitHub.
+
+create table if not exists public.lesson_files (
+  id uuid primary key,
+  storage_path text not null unique,
+  source_name text not null,
+  content_type text not null,
+  size_bytes bigint not null check (size_bytes > 0 and size_bytes <= 3145728),
+  uploaded_by text not null,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists public.escape_rooms (
   id text primary key,
   title text not null,
   story text not null,
   source_name text not null,
+  source_file_id uuid references public.lesson_files(id),
   rooms jsonb not null,
+  created_by text,
   is_published boolean not null default false,
   created_at timestamptz not null default now(),
   published_at timestamptz
 );
 
-create index if not exists escape_rooms_published_idx
-  on public.escape_rooms (is_published, published_at desc);
+alter table public.escape_rooms add column if not exists source_file_id uuid references public.lesson_files(id);
+alter table public.escape_rooms add column if not exists created_by text;
+create index if not exists escape_rooms_published_idx on public.escape_rooms (is_published, published_at desc);
+create index if not exists lesson_files_uploaded_by_idx on public.lesson_files (uploaded_by, created_at desc);
 
+create table if not exists public.teacher_login_attempts (
+  ip_hash text primary key,
+  failures integer not null default 0,
+  locked_until timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.api_rate_limits (
+  scope text not null,
+  ip_hash text not null,
+  window_start timestamptz not null,
+  count integer not null default 0,
+  primary key (scope, ip_hash, window_start)
+);
+
+create index if not exists api_rate_limits_window_idx on public.api_rate_limits (window_start);
+
+alter table public.lesson_files enable row level security;
 alter table public.escape_rooms enable row level security;
+alter table public.teacher_login_attempts enable row level security;
+alter table public.api_rate_limits enable row level security;
 
--- No anon/authenticated policies are created. The server uses its private
--- service-role key, while browser requests never receive the answer values.
+-- All app operations run through authenticated serverless functions using the
+-- private service-role key. No anon/authenticated RLS policies are needed.
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'lesson-files',
+  'lesson-files',
+  false,
+  3145728,
+  array[
+    'text/plain',
+    'text/markdown',
+    'text/csv',
+    'application/json',
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  ]
+)
+on conflict (id) do update set
+  public = false,
+  file_size_limit = 3145728,
+  allowed_mime_types = excluded.allowed_mime_types;

@@ -1,0 +1,38 @@
+# GitHub → Vercel 배포와 Supabase 저장
+
+## 1. GitHub 저장소에 프로젝트 올리기
+
+미리보기 위쪽의 GitHub 버튼에서 저장소 `study`를 연결합니다. `.env`는 `.gitignore`에 제외되어 있으므로 API 키나 비밀번호가 GitHub에 올라가지 않습니다.
+
+## 2. Vercel을 GitHub 저장소에 연결
+
+1. Vercel에서 `Add New → Project`를 선택합니다.
+2. GitHub 계정을 연결하고 `study` 저장소를 가져옵니다.
+3. Framework Preset은 `Other`, Build Command와 Output Directory는 비워 두고 배포합니다.
+4. Vercel Project Settings → Environment Variables에 아래 변수를 Production, Preview에 설정한 뒤 재배포합니다.
+
+| 변수 이름 | 값 |
+| --- | --- |
+| `SUPABASE_URL` | Supabase Project URL (`https://<project-ref>.supabase.co`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase secret/service_role 키. 브라우저 공개 금지 |
+| `UPSTAGE_API_KEY` | Upstage API 키 |
+| `TEACHER_PASSWORD` | 교사 로그인 비밀번호 |
+| `TEACHER_SESSION_SECRET` | 길고 무작위인 세션 서명 비밀 문자열 |
+
+Vercel에 GitHub 저장소를 연결하면 이후 기본 브랜치에 변경을 올릴 때 자동으로 다시 배포됩니다. 이 작업 환경에서는 직접 `git push`하지 않으며, 미리보기 상단 GitHub 버튼을 이용합니다.
+
+## 3. Supabase 데이터베이스와 비공개 Storage 준비
+
+1. Supabase Dashboard → SQL Editor → New query를 엽니다.
+2. 저장소의 `supabase-schema.sql` 내용을 붙여 넣고 실행합니다.
+3. Storage에 비공개 `lesson-files` 버킷, 방탈출 테이블, 로그인 잠금·요청 제한 테이블이 준비됩니다.
+
+파일은 브라우저에서 Vercel API로 전송되고, API가 교사 세션을 확인한 다음 Supabase의 비공개 Storage에 저장합니다. 게임 생성 시 서버가 그 파일을 읽어 AI에 보내며, 파일 자체와 게임 초안·공개 상태는 Supabase에 보관됩니다. 학생 API 응답에는 정답이 포함되지 않습니다.
+
+## 파일 제한과 보안
+
+- TXT, Markdown, CSV, JSON: 20KB 이하
+- PDF, DOCX: 3MB 이하이며 글자 선택이 가능한 문서
+- Storage 버킷은 비공개이며 Supabase 서버 키는 Vercel 함수에서만 사용합니다.
+- GitHub에 `.env`, API 키, `service_role` 키를 올리지 마세요.
+- Vercel 함수의 업로드 본문 제한 때문에 대용량 영상·스캔 PDF는 업로드하지 않습니다.
