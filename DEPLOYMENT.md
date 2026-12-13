@@ -37,8 +37,10 @@ Vercel에 GitHub 저장소를 연결하면 이후 기본 브랜치에 변경을 
 
 ## 파일 제한과 보안
 
-- TXT, Markdown, CSV, JSON: 20KB 이하
-- PDF, DOCX: 3MB 이하이며 글자 선택이 가능한 문서
+- TXT, Markdown, CSV, JSON, PDF, DOCX: 파일당 10MB 이하
+- PDF, DOCX는 글자 선택이 가능한 문서여야 합니다. 스캔 이미지만 있는 PDF는 OCR 없이는 읽을 수 없습니다.
+- 브라우저가 Supabase의 짧은 만료 업로드 URL로 파일을 직접 올리므로 Vercel 함수 본문 제한을 넘지 않습니다.
+- Supabase Storage 제한도 10MB로 설정하도록 `supabase-schema.sql`을 업데이트했습니다. SQL Editor에서 최신 파일을 다시 실행해야 새 크기 제한이 적용됩니다.
 - Storage 버킷은 비공개이며 Supabase 서버 키는 Vercel 함수에서만 사용합니다.
 - GitHub에 `.env`, API 키, `service_role` 키를 올리지 마세요.
 - Vercel 함수의 업로드 본문 제한 때문에 대용량 영상·스캔 PDF는 업로드하지 않습니다.

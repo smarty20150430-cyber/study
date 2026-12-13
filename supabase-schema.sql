@@ -7,10 +7,14 @@ create table if not exists public.lesson_files (
   storage_path text not null unique,
   source_name text not null,
   content_type text not null,
-  size_bytes bigint not null check (size_bytes > 0 and size_bytes <= 3145728),
+  size_bytes bigint not null check (size_bytes > 0 and size_bytes <= 10485760),
   uploaded_by text not null,
   created_at timestamptz not null default now()
 );
+
+alter table public.lesson_files drop constraint if exists lesson_files_size_bytes_check;
+alter table public.lesson_files add constraint lesson_files_size_bytes_check
+  check (size_bytes > 0 and size_bytes <= 10485760);
 
 create table if not exists public.escape_rooms (
   id text primary key,
@@ -99,7 +103,7 @@ values (
   'lesson-files',
   'lesson-files',
   false,
-  3145728,
+  10485760,
   array[
     'text/plain',
     'text/markdown',
@@ -111,5 +115,5 @@ values (
 )
 on conflict (id) do update set
   public = false,
-  file_size_limit = 3145728,
+  file_size_limit = 10485760,
   allowed_mime_types = excluded.allowed_mime_types;
