@@ -104,10 +104,11 @@
   window.fetch=(input,init)=>{
     const raw=typeof input==='string'?input:input instanceof URL?input.href:input.url;
     if(typeof raw==='string'&&raw.startsWith('/api/')&&!raw.startsWith('//')){
-      const parsed=new URL(raw,window.location.origin);
-      const action=parsed.pathname+parsed.search;
+      // Preview frames can have an opaque "null" origin. Keep the API proxy
+      // relative rather than resolving it with window.location.origin.
+      const action=raw.split('#')[0];
       const target=`/api?action=${encodeURIComponent(action)}`;
-      if(input instanceof Request)return nativeFetch(new Request(new URL(target,window.location.origin),input),init);
+      if(input instanceof Request)return nativeFetch(new Request(target,input),init);
       return nativeFetch(target,init);
     }
     return nativeFetch(input,init);
