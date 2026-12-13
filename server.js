@@ -6,6 +6,8 @@ const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.UPSTAGE_API_KEY;
 const TEACHER_PASSWORD = process.env.TEACHER_PASSWORD;
+const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://iajeejdkocoiegztatex.supabase.co').replace(/\/$/, '');
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const UPSTAGE_URL = 'https://api.upstage.ai/v1/chat/completions';
 const MODEL = 'solar-pro-4';
 const rateLimits = new Map();
@@ -104,6 +106,40 @@ function safeCompare(left, right) {
   const a = Buffer.from(left || '', 'utf8');
   const b = Buffer.from(right || '', 'utf8');
   return a.length === b.length && require('node:crypto').timingSafeEqual(a, b);
+}
+
+async function supabaseRequest(resource, options = {}) {
+  if (!SUPABASE_SERVICE_KEY) throw new Error('SUPABASE_NOT_CONFIGURED');
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${resource}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_SERVICE_KEY,
+      Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
+      'Content-Type': 'application/json',
+      ...(options.headers || {})
+    },
+    signal: options.signal || AbortSignal.timeout(12_000)
+  });
+  if (!response.ok) {
+    // Do not forward or log database response bodies: they can include row details.
+    console.error(`Supabase request failed with status ${response.status}`);
+    const error = new Error(`SUPABASE_HTTP_${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+  if (response.status === 204) return null;
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
+}
+
+function databaseError(res, error) {
+  if (error.message === 'SUPABASE_NOT_CONFIGURED') {
+    return sendJson(res, 503, { error: 'Supabase 서버 키가 설정되지 않았습니다.' });
+  }
+  if (error.status === 404 || error.status === 400) {
+    return sendJson(res, 503, { error: 'Supabase 테이블 설정이 필요합니다. 제공된 SQL을 Supabase SQL Editor에서 실행해 주세요.' });
+  }
+  return sendJson(res, 502, { error: '데이터베이스에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.' });
 }
 
 async function handleTeacherLogin(req, res) {
@@ -262,6 +298,23 @@ async function handleEscapeRoomGenerate(req, res) {
       owner: teacher.token,
       createdAt: Date.now()
     };
+    try {
+      await supabaseRequest('escape_rooms', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          id: escapeRoomDraft.id,
+          title: escapeRoomDraft.title,
+          story: escapeRoomDraft.story,
+          source_name: escapeRoomDraft.sourceName,
+          rooms: escapeRoomDraft.rooms,
+          is_published: false
+        })
+      });
+    } catch (error) {
+      escapeRoomDraft = null;
+      return databaseError(res, error);
+    }
     const { rooms: draftRooms } = escapeRoomDraft;
     const draftInfo = {
       id: escapeRoomDraft.id,
@@ -277,45 +330,68 @@ async function handleEscapeRoomGenerate(req, res) {
   }
 }
 
-function handleEscapeRoomPublish(req, res) {
+async function handleEscapeRoomPublish(req, res) {
   const teacher = getTeacherSession(req);
   if (!teacher) return sendJson(res, 401, { error: '교사 로그인 후 다시 시도해 주세요.' });
-  if (!escapeRoomDraft || Date.now() - escapeRoomDraft.createdAt > 30 * 60 * 1000) {
-    escapeRoomDraft = null;
-    return sendJson(res, 404, { error: '검토할 게임 초안이 없어요. 먼저 새 게임을 만들어 주세요.' });
-  }
-  if (escapeRoomDraft.owner !== teacher.token) return sendJson(res, 403, { error: '이 초안을 만든 교사 계정으로 다시 로그인해 주세요.' });
-  publishedEscapeRoom = { ...escapeRoomDraft, publishedAt: Date.now() };
-  escapeRoomDraft = null;
-  return sendJson(res, 200, { published: true, title: publishedEscapeRoom.title, roomCount: publishedEscapeRoom.rooms.length });
-}
-
-function handlePublicEscapeRoom(res) {
-  if (!publishedEscapeRoom) return sendJson(res, 200, { game: null });
-  const { rooms } = publishedEscapeRoom;
-  const gameInfo = {
-    id: publishedEscapeRoom.id,
-    title: publishedEscapeRoom.title,
-    story: publishedEscapeRoom.story,
-    sourceName: publishedEscapeRoom.sourceName,
-    publishedAt: publishedEscapeRoom.publishedAt
-  };
-  return sendJson(res, 200, {
-    game: {
-      ...gameInfo,
-      rooms: rooms.map(({ answer, ...room }) => room)
-    }
-  });
-}
-
-async function handleEscapeRoomCheck(req, res) {
-  if (!publishedEscapeRoom) return sendJson(res, 404, { error: '아직 공개된 방탈출 게임이 없어요.' });
   let payload;
   try { payload = await readJson(req, 1000); }
   catch (error) { return sendJson(res, error.status || 400, { error: error.message }); }
+  const id = typeof payload.id === 'string' ? payload.id : '';
+  if (!/^[a-f0-9]{24}$/.test(id)) {
+    return sendJson(res, 400, { error: '공개할 게임을 찾을 수 없어요. 초안을 다시 만들어 주세요.' });
+  }
+  try {
+    const rows = await supabaseRequest(`escape_rooms?id=eq.${encodeURIComponent(id)}&is_published=eq.false&select=id,title,rooms`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ is_published: true, published_at: new Date().toISOString() })
+    });
+    const game = rows?.[0];
+    if (!game) return sendJson(res, 404, { error: '공개할 초안이 만료되었거나 이미 공개됐어요.' });
+    if (escapeRoomDraft?.id === id) escapeRoomDraft = null;
+    return sendJson(res, 200, { published: true, title: game.title, roomCount: game.rooms.length });
+  } catch (error) {
+    return databaseError(res, error);
+  }
+}
+
+async function handlePublicEscapeRoom(res) {
+  try {
+    const rows = await supabaseRequest('escape_rooms?is_published=eq.true&select=id,title,story,source_name,rooms,published_at&order=published_at.desc&limit=1');
+    const row = rows?.[0];
+    if (!row) return sendJson(res, 200, { game: null });
+    return sendJson(res, 200, {
+      game: {
+        id: row.id,
+        title: row.title,
+        story: row.story,
+        sourceName: row.source_name,
+        publishedAt: row.published_at,
+        rooms: row.rooms.map(({ answer, ...room }) => room)
+      }
+    });
+  } catch (error) {
+    return databaseError(res, error);
+  }
+}
+
+async function handleEscapeRoomCheck(req, res) {
+  let payload;
+  try { payload = await readJson(req, 1000); }
+  catch (error) { return sendJson(res, error.status || 400, { error: error.message }); }
+  const gameId = typeof payload.gameId === 'string' ? payload.gameId : '';
   const roomId = typeof payload.roomId === 'string' ? payload.roomId.slice(0, 30) : '';
   const answer = typeof payload.answer === 'string' ? payload.answer.trim().slice(0, 100) : '';
-  const room = publishedEscapeRoom.rooms.find(item => item.id === roomId);
+  if (!/^[a-f0-9]{24}$/.test(gameId)) return sendJson(res, 400, { error: '게임을 찾을 수 없어요. 새로고침 후 다시 시작해 주세요.' });
+  let rows;
+  try {
+    rows = await supabaseRequest(`escape_rooms?id=eq.${encodeURIComponent(gameId)}&is_published=eq.true&select=id,rooms&limit=1`);
+  } catch (error) {
+    return databaseError(res, error);
+  }
+  const game = rows?.[0];
+  if (!game) return sendJson(res, 404, { error: '아직 공개된 방탈출 게임이 없어요.' });
+  const room = game.rooms.find(item => item.id === roomId);
   if (!room) return sendJson(res, 404, { error: '현재 방을 찾을 수 없어요.' });
   const normalize = value => value.normalize('NFKC').toLocaleLowerCase('ko-KR').replace(/[\s.,!?·]/g, '');
   const correct = normalize(answer) === normalize(room.answer);
@@ -442,7 +518,7 @@ const server = http.createServer((req, res) => {
     return handleEscapeRoomPublish(req, res);
   }
   if (req.method === 'GET' && url.pathname === '/api/escape-room') {
-    return handlePublicEscapeRoom(res);
+    return void handlePublicEscapeRoom(res);
   }
   if (req.method === 'POST' && url.pathname === '/api/escape-room/check') {
     return void handleEscapeRoomCheck(req, res);
