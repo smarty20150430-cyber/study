@@ -183,3 +183,22 @@ create index if not exists twin_problems_original_idx on public.twin_problems (o
 create index if not exists twin_problems_status_idx on public.twin_problems (status, approved_at desc);
 alter table public.twin_problems enable row level security;
 grant select, insert, update, delete on public.twin_problems to service_role;
+
+-- 파일 기반 진로 탐험
+create table if not exists public.career_missions (
+  id text primary key,
+  title text not null,
+  intro text not null default '',
+  notice text not null default '',
+  source_name text not null,
+  source_file_id uuid references public.lesson_files(id),
+  source_mime_type text not null default '',
+  careers jsonb not null,
+  created_by text not null,
+  is_published boolean not null default false,
+  created_at timestamptz not null default now(),
+  published_at timestamptz
+);
+create index if not exists career_missions_published_idx on public.career_missions (is_published, published_at desc);
+alter table public.career_missions enable row level security;
+grant select, insert, update, delete on public.career_missions to service_role;
