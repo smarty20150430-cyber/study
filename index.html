@@ -88,7 +88,9 @@
       .btn{white-space:nowrap}
       .table-toolbar{flex-wrap:wrap;gap:10px}
     }
-    .role-switch{display:none!important}
+    /* 교사 화면 전환은 왼쪽 '학생 화면 / 교사 화면' 버튼으로. 오른쪽 위 버튼은 사이드바가 없는 휴대폰에서만 표시 */
+    .topbar .teacher-entry,.topbar .teacher-logout{display:none!important}
+    @media(max-width:820px){.app:not(.teacher-mode) .topbar .teacher-entry{display:inline-flex!important}.app.teacher-mode .topbar .teacher-logout{display:inline-flex!important}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
@@ -118,7 +120,7 @@
     </div>
   </aside>
   <main>
-    <header class="topbar"><div class="crumb"><span>수학탐험대</span><span>/</span><b id="crumbCurrent">오늘의 학습</b></div><div class="top-actions"><span class="date-label" id="todayLabel"></span><button class="btn teacher-entry" id="teacherEntry">교사 로그인</button><button class="btn teacher-logout" id="teacherLogout">로그아웃 · 학생 화면</button><button class="icon-btn" aria-label="알림" id="notifyBtn"><i class="notification"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></button><button class="icon-btn" aria-label="AI 연결 안내" data-open="api"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></button></div></header>
+    <header class="topbar"><div class="crumb"><span>수학탐험대</span><span>/</span><b id="crumbCurrent">오늘의 학습</b></div><div class="top-actions"><span class="date-label" id="todayLabel"></span><button class="btn teacher-entry" id="teacherEntry">교사 로그인</button><button class="btn teacher-logout" id="teacherLogout">학생 화면</button><button class="icon-btn" aria-label="알림" id="notifyBtn"><i class="notification"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></button><button class="icon-btn" aria-label="AI 연결 안내" data-open="api"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></button></div></header>
     <div class="page student-only" id="studentPage">
       <section class="page-header"><div><div class="eyebrow">MONDAY · MATH QUEST</div><h1>오늘의 수학 탐험</h1><p>한 문제씩, 네 속도로 풀어봐요. 막히면 힌트를 열어도 괜찮아요.</p></div><button class="btn" id="timerTop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6M12 2v3"/></svg><span>타이머 켜기</span><b id="timerDisplay" style="display:none;color:#7359e8">00:00</b></button></section>
       <div class="student-layout">
