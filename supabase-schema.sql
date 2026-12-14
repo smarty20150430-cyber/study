@@ -163,3 +163,23 @@ on conflict (id) do update set
   public = false,
   file_size_limit = 10485760,
   allowed_mime_types = excluded.allowed_mime_types;
+
+-- 쌍둥이 문제 (원본 문제별 AI 생성 → 교사 승인 후 학생 공개)
+create table if not exists public.twin_problems (
+  id text primary key,
+  original_id text not null references public.original_problems(id) on delete cascade,
+  unit text not null default '',
+  difficulty text not null default '중',
+  question text not null,
+  answer text not null,
+  solution_steps jsonb not null default '[]'::jsonb,
+  verified boolean not null default false,
+  verify_note text not null default '',
+  status text not null default 'pending' check (status in ('pending','approved')),
+  created_at timestamptz not null default now(),
+  approved_at timestamptz
+);
+create index if not exists twin_problems_original_idx on public.twin_problems (original_id, created_at);
+create index if not exists twin_problems_status_idx on public.twin_problems (status, approved_at desc);
+alter table public.twin_problems enable row level security;
+grant select, insert, update, delete on public.twin_problems to service_role;
