@@ -3,6 +3,7 @@ const twins = require('../lib/api/twins');
 const career = require('../lib/api/career');
 const students = require('../lib/api/students');
 const escapeSaved = require('../lib/api/escape-saved');
+const files = require('../lib/api/files');
 
 const routes = new Map([
   ['GET /api/status', require('../lib/api/status')],
@@ -38,7 +39,8 @@ const routes = new Map([
   ['POST /api/teacher/students/delete', students.remove],
   ['POST /api/student/login', students.login],
   ['GET /api/teacher/escape-room/sources', escapeSaved.sources],
-  ['POST /api/teacher/escape-room/from-saved', escapeSaved.fromSaved]
+  ['POST /api/teacher/escape-room/from-saved', escapeSaved.fromSaved],
+  ['GET /api/teacher/files', files.list]
 ]);
 
 module.exports = (req, res) => {
