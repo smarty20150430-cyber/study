@@ -4,6 +4,7 @@ const career = require('../lib/api/career');
 const students = require('../lib/api/students');
 const escapeSaved = require('../lib/api/escape-saved');
 const files = require('../lib/api/files');
+const materials = require('../lib/api/materials');
 
 const routes = new Map([
   ['GET /api/status', require('../lib/api/status')],
@@ -40,7 +41,12 @@ const routes = new Map([
   ['POST /api/student/login', students.login],
   ['GET /api/teacher/escape-room/sources', escapeSaved.sources],
   ['POST /api/teacher/escape-room/from-saved', escapeSaved.fromSaved],
-  ['GET /api/teacher/files', files.list]
+  ['GET /api/teacher/files', files.list],
+  ['POST /api/teacher/materials', materials.list],
+  ['POST /api/teacher/materials/get', materials.get],
+  ['POST /api/teacher/materials/visibility', materials.visibility],
+  ['POST /api/teacher/materials/delete', materials.remove],
+  ['GET /api/student/materials', materials.studentList]
 ]);
 
 module.exports = (req, res) => {
