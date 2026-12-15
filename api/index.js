@@ -1,6 +1,7 @@
 const { json } = require('../lib/api/_lib');
 const twins = require('../lib/api/twins');
 const career = require('../lib/api/career');
+const students = require('../lib/api/students');
 
 const routes = new Map([
   ['GET /api/status', require('../lib/api/status')],
@@ -28,7 +29,13 @@ const routes = new Map([
   ['POST /api/twin-problems/check', twins.checkTwin],
   ['POST /api/teacher/career-mission/publish', career.publish],
   ['GET /api/career-mission', career.show],
-  ['POST /api/career-mission/check', career.check]
+  ['POST /api/career-mission/check', career.check],
+  ['GET /api/teacher/students', students.list],
+  ['POST /api/teacher/students/save', students.save],
+  ['POST /api/teacher/students/update', students.update],
+  ['POST /api/teacher/students/regenerate', students.regenerate],
+  ['POST /api/teacher/students/delete', students.remove],
+  ['POST /api/student/login', students.login]
 ]);
 
 module.exports = (req, res) => {

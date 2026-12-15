@@ -202,3 +202,16 @@ create table if not exists public.career_missions (
 create index if not exists career_missions_published_idx on public.career_missions (is_published, published_at desc);
 alter table public.career_missions enable row level security;
 grant select, insert, update, delete on public.career_missions to service_role;
+
+-- 학생 등록(학번·이름)과 3자리 입장 코드
+create table if not exists public.study_students (
+  id uuid primary key default gen_random_uuid(),
+  student_no text not null unique check (student_no ~ '^[0-9A-Za-z-]{1,20}$'),
+  name text not null check (char_length(name) between 1 and 30),
+  entry_code text not null unique check (entry_code ~ '^[0-9]{3}$'),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  last_login_at timestamptz
+);
+alter table public.study_students enable row level security;
+grant select, insert, update, delete on public.study_students to service_role;
