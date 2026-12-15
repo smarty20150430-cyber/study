@@ -186,7 +186,7 @@
   };
   // Gemini가 일시적으로 혼잡(503·429·high demand)하면 자동으로 기다렸다가 다시 요청합니다.
   const AI_RETRY_DELAYS=[5000,10000,20000];
-  function isTemporaryAiError(status,data){if([429,502,503,504].includes(status))return true;const text=[data?.error,data?.detail,data?.stage].filter(Boolean).join(' ');return /high demand|overload|unavailable|resource.?exhausted|rate.?limit|try again later|응답을 받지 못/i.test(text)}
+  function isTemporaryAiError(status,data){if(data&&(data.stage==='database'||data.table))return false;if([429,502,503,504].includes(status))return true;const text=[data?.error,data?.detail,data?.stage].filter(Boolean).join(' ');return /high demand|overload|unavailable|resource.?exhausted|rate.?limit|try again later|응답을 받지 못/i.test(text)}
   async function fetchAiJson(url,options,onWait=()=>{}){for(let attempt=0;;attempt++){const response=await fetch(url,options);let data=null;try{data=await response.json()}catch{}if(response.ok||!isTemporaryAiError(response.status,data)||attempt>=AI_RETRY_DELAYS.length)return{response,data};for(let left=Math.ceil(AI_RETRY_DELAYS[attempt]/1000);left>0;left--){onWait(attempt+1,AI_RETRY_DELAYS.length,left);await new Promise(resolve=>setTimeout(resolve,1000))}}}
   const AI_BUSY_MESSAGE='Gemini 서버가 지금 매우 혼잡해서 자동으로 3번 더 시도했지만 응답을 받지 못했어요. 1~2분 뒤 다시 눌러 주세요. 파일은 이미 저장되어 있어 다시 올릴 필요가 없어요.';
   const app=$('#app'),toast=$('#toast'),modal=$('#modalBackdrop');
